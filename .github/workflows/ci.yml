@@ -32,7 +32,7 @@ jobs:
           cp target/release/paddle-keys "$d/"
           cp target/release/libpaddle_keys_steam.so "$d/libpaddle_keys_steam64.so"
           cp target/i686-unknown-linux-gnu/release/libpaddle_keys_steam.so "$d/libpaddle_keys_steam32.so"
-          cp README.md LICENSE packaging/linux/install.sh packaging/linux/70-paddle-keys.rules packaging/linux/paddle-keys.desktop "$d/"
+          cp README.md LICENSE packaging/linux/install.sh packaging/linux/70-paddle-keys.rules packaging/linux/paddle-keys.desktop packaging/linux/paddle-keys.svg "$d/"
           tar czf "$d.tar.gz" "$d"
       - uses: actions/upload-artifact@v4
         with:

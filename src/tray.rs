@@ -12,15 +12,15 @@ use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 use crate::autostart;
 use crate::steam::{Mode, State};
 
-fn icon() -> Icon {
-    let mut px = Vec::with_capacity(16 * 16 * 4);
-    for y in 0..16i32 {
-        for x in 0..16i32 {
-            let inside = (x - 8) * (x - 8) + (y - 8) * (y - 8) <= 49;
-            px.extend_from_slice(if inside { &[0x2E, 0xA0, 0xF0, 0xFF] } else { &[0, 0, 0, 0] });
+/// 32x32 RGBA render of `src/icon-tray.svg` (white glyph); grey while paused.
+fn icon(paused: bool) -> Icon {
+    let mut px = include_bytes!("icon-32.rgba").to_vec();
+    if paused {
+        for p in px.chunks_exact_mut(4) {
+            p[..3].fill(0x80);
         }
     }
-    Icon::from_rgba(px, 16, 16).expect("valid icon")
+    Icon::from_rgba(px, 32, 32).expect("valid icon")
 }
 
 /// Runs the tray loop on the calling thread; joins `poller` on Quit, then exits the process.
@@ -63,7 +63,7 @@ pub fn run(paused: Arc<AtomicBool>, stop: Arc<AtomicBool>, poller: JoinHandle<()
     let mut tray: Option<TrayIcon> = Some(TrayIconBuilder::new()
         .with_menu(Box::new(menu))
         .with_tooltip("paddle-keys")
-        .with_icon(icon())
+        .with_icon(icon(false))
         .build()
         .expect("tray icon"));
     let mut poller = Some(poller);
@@ -88,6 +88,9 @@ pub fn run(paused: Arc<AtomicBool>, stop: Arc<AtomicBool>, poller: JoinHandle<()
             }
             if ev.id == pause_i.id() {
                 paused.store(pause_i.is_checked(), Ordering::Relaxed);
+                if let Some(t) = &tray {
+                    let _ = t.set_icon(Some(icon(pause_i.is_checked())));
+                }
             } else if ev.id == elite_i.id() {
                 steam.enabled.store(elite_i.is_checked(), Ordering::Relaxed);
                 steam.save();

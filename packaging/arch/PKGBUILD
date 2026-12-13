@@ -22,6 +22,10 @@ package() {
   install -Dm644 libpaddle_keys_steam32.so libpaddle_keys_steam64.so -t "$pkgdir/usr/lib/paddle-keys/"
   install -Dm644 70-paddle-keys.rules "$pkgdir/usr/lib/udev/rules.d/70-paddle-keys.rules"
   install -Dm644 paddle-keys.desktop "$pkgdir/usr/share/applications/paddle-keys.desktop"
+  # releases up to 0.3.2 ship no icon
+  if [ -f paddle-keys.svg ]; then
+    install -Dm644 paddle-keys.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/paddle-keys.svg"
+  fi
   install -Dm644 README.md "$pkgdir/usr/share/doc/$_name/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

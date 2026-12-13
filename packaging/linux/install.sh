@@ -15,6 +15,7 @@ if [ "${1:-}" = "--uninstall" ]; then
     [ -x "$dest/paddle-keys" ] && "$dest/paddle-keys" --remove-steam-hook || true
     pkill -x paddle-keys 2>/dev/null || true
     rm -rf "$dest" "$prefix/bin/paddle-keys" "$prefix/share/applications/paddle-keys.desktop" \
+        "$prefix/share/icons/hicolor/scalable/apps/paddle-keys.svg" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/paddle-keys" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/paddle-keys.desktop"
     if [ -f "$rule" ]; then
         echo "Removing $rule (needs root)"
@@ -33,6 +34,7 @@ install -m755 "$here/paddle-keys" "$dest/paddle-keys"
 install -m644 "$here/libpaddle_keys_steam32.so" "$here/libpaddle_keys_steam64.so" "$dest/"
 ln -sf "$dest/paddle-keys" "$prefix/bin/paddle-keys"
 sed "s|^Exec=.*|Exec=$dest/paddle-keys|" "$here/paddle-keys.desktop" > "$prefix/share/applications/paddle-keys.desktop"
+install -Dm644 "$here/paddle-keys.svg" "$prefix/share/icons/hicolor/scalable/apps/paddle-keys.svg"
 echo "Installed to $dest (command: $prefix/bin/paddle-keys)"
 
 if [ "${1:-}" != "--no-udev" ]; then

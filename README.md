@@ -223,4 +223,4 @@ Then either run `target/release/paddle-keys` from there, or copy the hooks next 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Not affiliated with 8BitDo.
+MIT, see [LICENSE](LICENSE). The controller icon is [Lucide](https://lucide.dev)'s `gamepad-2` (ISC). Not affiliated with 8BitDo.
