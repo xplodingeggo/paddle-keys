@@ -1,6 +1,6 @@
 pkgbase = paddle-keys-bin
 	pkgdesc = 8BitDo Ultimate 2 back paddles as keys or Xbox Elite paddles in Steam, while staying in XInput mode
-	pkgver = 0.3.2
+	pkgver = 0.3.3
 	pkgrel = 1
 	url = https://github.com/xplodingeggo/paddle-keys
 	install = paddle-keys-bin.install
@@ -19,7 +19,7 @@ pkgbase = paddle-keys-bin
 	conflicts = paddle-keys
 	options = !debug
 	options = !strip
-	source = https://github.com/xplodingeggo/paddle-keys/releases/download/v0.3.2/paddle-keys-0.3.2-linux-x86_64.tar.gz
-	sha256sums = 2f88de5870b7ef669674027798a7b7db4fb4ea264e30d7ae4f99dd4e7061f42b
+	source = https://github.com/xplodingeggo/paddle-keys/releases/download/v0.3.3/paddle-keys-0.3.3-linux-x86_64.tar.gz
+	sha256sums = e7e103a5ae2ddc0cd558bd72fa528d2c5709154d1a553d83efe2fc317f67f39a
 
 pkgname = paddle-keys-bin
