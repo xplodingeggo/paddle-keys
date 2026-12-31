@@ -2,6 +2,8 @@
 
 Notes from reverse engineering, for interoperability. Observed on Arch Linux (kernel 7.3, glibc 2.44) with the 32-bit Steam client of November 2026 (`ubuntu12_32/steam`, bundled SDL 3.x), headcrab/SLSsteam loaded, and one 8BitDo Ultimate 2 Wireless (`2DC8:310B`, release `0x0114`) in XInput mode. Nothing here is documented by Valve; any Steam update can change it. Read [STEAM.md](STEAM.md) first for the Windows side and the shared memory protocol.
 
+December 2026: the client is now 64-bit and runs from `steamrt64/` (`steamrt64/steam`, `steamrt64/libSDL3.so.0`, still `BIND_NOW`). The hook and the tray app accept `steamrt64` next to the `ubuntu12_*` folders described below.
+
 ## The short version
 
 On Linux there is no Valve driver and no sideband. The kernel's `xpad` driver binds the pad's Xbox 360 interface and creates an evdev node, and Steam's bundled SDL3 reads that node with its evdev backend. SDL already maps `BTN_GRIPR`, `BTN_GRIPR2`, `BTN_GRIPL` and `BTN_GRIPL2` to paddle1 to paddle4, and `xpad` reports a real Elite 2's paddles exactly that way. So the hook does not translate a protocol. It makes the 8BitDo's evdev node look, to Steam's SDL only, like `xpad`'s node for a wired Elite 2, and feeds the paddle keys from the shared memory that `paddle-keys` writes.

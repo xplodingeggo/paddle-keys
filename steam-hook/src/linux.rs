@@ -185,13 +185,21 @@ fn slot(fd: c_int) -> Option<usize> {
     FDS.iter().position(|s| s.load(Ordering::Relaxed) == fd)
 }
 
+/// Where Steam keeps its client: the newer 64-bit one runs from steamrt64.
+const CLIENT_DIRS: [&str; 3] = ["ubuntu12_32", "ubuntu12_64", "steamrt64"];
+
+/// Whether `path` is `name` directly inside one of Steam's client folders.
+fn is_client_file(path: &[u8], name: &str) -> bool {
+    let mut parts = path.rsplit(|&b| b == b'/');
+    parts.next() == Some(name.as_bytes())
+        && parts.next().is_some_and(|d| CLIENT_DIRS.iter().any(|c| c.as_bytes() == d))
+}
+
 fn is_steam() -> bool {
     static STEAM: OnceLock<bool> = OnceLock::new();
     *STEAM.get_or_init(|| {
-        std::fs::read_link("/proc/self/exe").is_ok_and(|exe| {
-            let s = exe.to_string_lossy();
-            s.ends_with("/ubuntu12_32/steam") || s.ends_with("/ubuntu12_64/steam")
-        })
+        std::fs::read_link("/proc/self/exe")
+            .is_ok_and(|exe| is_client_file(exe.as_os_str().as_encoded_bytes(), "steam"))
     })
 }
 
@@ -413,7 +421,7 @@ pub unsafe extern "C" fn la_objopen(map: *mut LinkMap, lmid: c_long, cookie: *mu
             return LA_FLG_BINDTO;
         }
         let name = unsafe { CStr::from_ptr(name) }.to_bytes();
-        if name.ends_with(b"/ubuntu12_32/libSDL3.so.0") || name.ends_with(b"/ubuntu12_64/libSDL3.so.0") {
+        if is_client_file(name, "libSDL3.so.0") {
             SDL_COOKIE.store(unsafe { *cookie }, Ordering::Relaxed);
             log(&format!("bound to {}", String::from_utf8_lossy(name)));
             LA_FLG_BINDFROM | LA_FLG_BINDTO
@@ -509,6 +517,17 @@ mod tests {
 
     const fn ior(nr: c_ulong, size: c_ulong) -> c_ulong {
         (IOC_READ << 30) | (size << 16) | ((b'E' as c_ulong) << 8) | nr
+    }
+
+    #[test]
+    fn client_paths() {
+        for dir in ["ubuntu12_32", "ubuntu12_64", "steamrt64"] {
+            assert!(is_client_file(format!("/s/{dir}/steam").as_bytes(), "steam"), "{dir}");
+            assert!(is_client_file(format!("/s/{dir}/libSDL3.so.0").as_bytes(), "libSDL3.so.0"), "{dir}");
+        }
+        assert!(!is_client_file(b"/usr/lib/libSDL3.so.0", "libSDL3.so.0"));
+        assert!(!is_client_file(b"/s/steamrt64/steamwebhelper", "steam"));
+        assert!(!is_client_file(b"/s/steamrt64/pv/steam", "steam"));
     }
 
     #[test]

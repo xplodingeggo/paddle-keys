@@ -303,16 +303,23 @@ pub fn remove_hook() -> Result<String, String> {
     }
 }
 
-/// PIDs of the Steam client (ubuntu12_32/steam, or ubuntu12_64/steam on a 64-bit client).
+/// Whether `exe` is the Steam client: ubuntu12_32/steam, or steamrt64/steam and ubuntu12_64/steam
+/// on a 64-bit client.
+fn is_client_exe(exe: &Path) -> bool {
+    exe.file_name().is_some_and(|n| n == "steam")
+        && exe
+            .parent()
+            .and_then(Path::file_name)
+            .is_some_and(|d| d == "ubuntu12_32" || d == "ubuntu12_64" || d == "steamrt64")
+}
+
+/// PIDs of the Steam client.
 fn steam_pids() -> Vec<u32> {
     let Ok(dir) = std::fs::read_dir("/proc") else { return vec![] };
     dir.flatten()
         .filter_map(|e| e.file_name().to_str()?.parse::<u32>().ok())
         .filter(|pid| {
-            std::fs::read_link(format!("/proc/{pid}/exe")).is_ok_and(|exe| {
-                exe.file_name().is_some_and(|n| n == "steam")
-                    && exe.parent().and_then(Path::file_name).is_some_and(|d| d == "ubuntu12_32" || d == "ubuntu12_64")
-            })
+            std::fs::read_link(format!("/proc/{pid}/exe")).is_ok_and(|exe| is_client_exe(&exe))
         })
         .collect()
 }
@@ -385,6 +392,15 @@ mod tests {
             "$HOME/.local/share/paddle-keys/libpaddle_keys_steam32.so".into(),
             "$HOME/.local/share/paddle-keys/libpaddle_keys_steam64.so".into(),
         ]
+    }
+
+    #[test]
+    fn client_exes() {
+        for dir in ["ubuntu12_32", "ubuntu12_64", "steamrt64"] {
+            assert!(is_client_exe(Path::new(&format!("/s/{dir}/steam"))), "{dir}");
+        }
+        assert!(!is_client_exe(Path::new("/usr/bin/steam")));
+        assert!(!is_client_exe(Path::new("/s/steamrt64/steamwebhelper")));
     }
 
     #[test]
